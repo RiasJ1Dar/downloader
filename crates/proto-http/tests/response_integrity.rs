@@ -67,7 +67,14 @@ impl Temp {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        Self(std::env::temp_dir().join(format!("dl-integrity-{}-{unique}", std::process::id())))
+        // Самого часу замало: паралельні тести одного процесу отримували однаковий
+        // відлік і ділили один файл, тож лічильник робить ім'я справді унікальним.
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Self(std::env::temp_dir().join(format!(
+            "dl-integrity-{}-{unique}-{n}",
+            std::process::id()
+        )))
     }
 }
 impl Drop for Temp {
