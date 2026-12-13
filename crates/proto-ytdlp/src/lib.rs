@@ -190,7 +190,9 @@ impl YtdlpProtocol {
     /// розширення залежать від обраної якості, перелік варіантів — ні.
     async fn опитати(&self, source: &str, variant: Option<&str>) -> Result<Probed> {
         let out = Command::new(&self.bin)
-            .args(["-J", "--no-download", "--no-warnings", source])
+            // `--` закриває перелік опцій: адреса, що починається з дефіса,
+            // інакше була б прочитана як опція yt-dlp.
+            .args(["-J", "--no-download", "--no-warnings", "--", source])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .output()
@@ -297,6 +299,8 @@ impl Protocol for YtdlpProtocol {
 
         аргументи.push("-o".to_owned());
         аргументи.push(шаблон);
+        // Те саме `--`, що й під час опитування: далі лише адреса.
+        аргументи.push("--".to_owned());
         аргументи.push(ctx.source.clone());
 
         let mut child = Command::new(&self.bin)

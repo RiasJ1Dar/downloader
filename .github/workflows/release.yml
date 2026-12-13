@@ -19,7 +19,10 @@ jobs:
           fetch-depth: 0
 
       - name: Встановити Rust
-        uses: dtolnay/rust-toolchain@stable
+        # Стороння дія в завданні з правом запису: закріплена за комітом, а не за гілкою.
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
+        with:
+          toolchain: stable
 
       - name: Встановити .NET SDK
         uses: actions/setup-dotnet@v4
