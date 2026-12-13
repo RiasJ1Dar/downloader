@@ -93,11 +93,8 @@ fn цикл(
 fn іконка() -> anyhow::Result<Icon> {
     const N: u32 = 32;
     let mut rgba = vec![0u8; (N * N * 4) as usize];
-    for px in rgba.chunks_exact_mut(4) {
-        px[0] = 196;
-        px[1] = 92;
-        px[2] = 38;
-        px[3] = 255;
+    for px in rgba.as_chunks_mut::<4>().0 {
+        *px = [196, 92, 38, 255];
     }
     Icon::from_rgba(rgba, N, N).map_err(|e| anyhow::anyhow!("іконка трею: {e}"))
 }
